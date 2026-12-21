@@ -1,0 +1,8 @@
+{
+  "name": "attendance-board",
+  "version": "1.0.0",
+  "private": true,
+  "description": "팀 근태현황판 (Vercel 서버리스 + MongoDB Atlas)",
+  "engines": { "node": ">=18" },
+  "dependencies": { "mongodb": "^6.10.0" }
+}
