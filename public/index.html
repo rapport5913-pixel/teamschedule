@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>팀 근태현황판</title>
 <style>
 :root{
   --bg:#f6f7f9;--panel:#fff;--ink:#1f2430;--sub:#6b7280;--line:#e3e6ea;--cell-other:#fafafa;
   --red:#d92d20;--blue:#2563eb;--today:#2563eb;--ev-bg:#e5e7eb;--ev-ink:#1f2430;--ev-line:#9ca3af;
-  --hover:#f1f5ff;--shadow:0 10px 40px rgba(0,0,0,.2);
+  --hover:#f1f5ff;--shadow:0 10px 40px rgba(0,0,0,.2);--hd:48px;--ld:22px;
 }
 @media (prefers-color-scheme:dark){
   :root{--bg:#14171c;--panel:#1c2027;--ink:#e8eaee;--sub:#9aa3b0;--line:#2d333c;--cell-other:#181b21;
@@ -86,6 +86,51 @@ button{font:inherit;cursor:pointer}
 .sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel) inset}
 .hint{color:var(--sub);font-size:12px;margin-top:10px;line-height:1.5}
 .empty{padding:20px;text-align:center;color:var(--sub)}
+
+/* ---------- mobile ---------- */
+@media (hover:none){.bar:hover{filter:none;box-shadow:none}.cell:hover,.btn:hover,.item:hover{background:inherit}.btn.primary:hover{background:#2563eb}}
+@media (max-width:640px){
+  :root{--hd:30px;--ld:20px}
+  body{font-size:15px}
+  .app{padding:10px 8px calc(16px + env(safe-area-inset-bottom));padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  .top{gap:8px;margin-bottom:8px}
+  .top h1{font-size:18px;margin:0;width:100%}
+  .nav{width:100%;justify-content:space-between;gap:6px}
+  .nav .btn{min-height:40px;padding:6px 12px}
+  .month-title{font-size:17px;flex:1;min-width:0}
+  .spacer{display:none}
+  .top>.btn{flex:1 1 0;min-height:42px;padding:8px 4px;font-size:14px;white-space:nowrap}
+  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
+  .chips>*{flex:none}
+  .chip{padding:6px 12px 6px 10px;font-size:14px}
+  .scroll{overflow:visible;border-radius:10px}
+  .cal{min-width:0}
+  .dow div{padding:6px 0;font-size:11px}
+  .week{min-height:max(96px,calc((100svh - 210px) / 6))}
+  .cell{padding:2px 1px 2px 3px}
+  .dn{min-width:20px;height:20px;font-size:12px;padding:0 3px}
+  .hn{font-size:9px;line-height:11px;margin-top:1px}
+  .bar{font-size:10.5px;line-height:17px;padding:0 3px;margin:0 1px 2px;border-radius:4px}
+  .bar .ic,.bar .tp{display:none}
+  .bar.am,.bar.pm{width:calc(50% - 1px)}
+  .bar.am::before{content:"전 "}
+  .bar.pm::before{content:"후 "}
+  .overlay{align-items:flex-end;padding:0}
+  .modal{max-width:none;border-radius:16px 16px 0 0;max-height:92svh;overflow:auto;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+  .fld input[type=text],.fld input[type=date],.fld select,.fld textarea,.mrow input[type=text]{font-size:16px;min-height:44px;padding:8px 10px}
+  .fld input[type=date]{min-width:0;-webkit-appearance:none;appearance:none}
+  .row2{gap:8px}
+  .seg{grid-template-columns:1fr 1fr}
+  .seg button{min-height:44px;font-size:14px}
+  .actions{flex-wrap:wrap}
+  .actions .btn{min-height:44px;padding:8px 14px}
+  .actions .l{margin-right:auto}
+  .item{padding:12px 10px}
+  .mrow .btn{min-height:40px}
+  .sw{gap:8px}
+  .sw button{width:32px;height:32px}
+}
+@media (max-width:380px){.top>.btn{font-size:13px}.bar{font-size:10px}}
 </style>
 </head>
 <body>
@@ -291,7 +336,7 @@ function renderCal(){
       lanes[li]=sg.col+sg.span; sg.lane=li;
     }
     const nl=Math.max(lanes.length,3);
-    const week=h('div',{class:'week',style:'grid-template-rows:48px repeat('+nl+',22px) minmax(6px,1fr)'});
+    const week=h('div',{class:'week',style:'grid-template-rows:var(--hd) repeat('+nl+',var(--ld)) minmax(6px,1fr)'});
     for(let i=0;i<7;i++){
       const d=addDays(ws,i), hn=holName(d);
       const cls=['cell'];
@@ -304,21 +349,20 @@ function renderCal(){
         hn?h('span',{class:'hn'},hn):null));
     }
     for(const sg of segs){
-      const r=sg.it.r;let cls='bar',bg='',label='',tip='';
+      const r=sg.it.r;let cls='bar',bg='',ic='',name='',tp='',tip='';
       if(sg.it.k==='ev'){
-        cls+=' ev';label='🏢 '+r.title;tip=r.title+' · '+KINDS[r.kind]+' · '+prettyRange(r.start,r.end);
+        cls+=' ev';ic='🏢 ';name=r.title;tip=r.title+' · '+KINDS[r.kind]+' · '+prettyRange(r.start,r.end);
       }else{
         const mem=memberById(r.memberId),t=TYPES[r.type]||TYPES.annual;
         bg='background:'+mem.color+';';
-        label=t.icon+' '+mem.name+(r.type==='annual'?'':' '+t.label);
-        if(r.type==='annual')label=t.icon+' '+mem.name+' 연차';
+        ic=t.icon+' ';name=mem.name;tp=' '+t.label;
         tip=mem.name+' · '+t.label+' · '+prettyRange(r.start,r.end)+(r.memo?' · '+r.memo:'');
         if(r.type==='am')cls+=' am';if(r.type==='pm')cls+=' pm';
       }
       if(sg.cl)cls+=' cl';if(sg.cr)cls+=' cr';
-      const txt=(sg.cl?'◀ ':'')+label+(sg.cr?' ▶':'');
+      const kids=[sg.cl?'◀ ':null,h('span',{class:'ic'},ic),name,tp?h('span',{class:'tp'},tp):null,sg.cr?' ▶':null];
       week.append(h('button',{class:cls,title:tip,style:bg+'grid-column:'+(sg.col+1)+' / span '+sg.span+';grid-row:'+(sg.lane+2),
-        onclick:ev=>{ev.stopPropagation();sg.it.k==='ev'?openEvent({id:r.id}):openLeave({id:r.id})}},txt));
+        onclick:ev=>{ev.stopPropagation();sg.it.k==='ev'?openEvent({id:r.id}):openLeave({id:r.id})}},kids));
     }
     cal.append(week);
     ws=addDays(ws,7);
